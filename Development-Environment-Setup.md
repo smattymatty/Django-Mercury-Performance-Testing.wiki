@@ -18,7 +18,7 @@ Set up Django Mercury for development on Windows, macOS, and Linux.
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/Django-Mercury/Performance-Testing.git
+git clone https://github.com/80-20-Human-In-The-Loop/Django-Mercury-Performance-Testing.git
 cd Django-Mercury-Performance-Testing
 ```
 
@@ -36,7 +36,7 @@ venv\Scripts\activate
 
 ### 3. Install Dependencies
 ```bash
-# Development installation
+# Development installation (includes pytest, coverage, black, isort, mypy, flake8, ruff)
 pip install -e ".[dev]"
 
 # Verify installation
@@ -61,6 +61,9 @@ sudo apt install python3-venv python3-pip
 ```bash
 # Install development tools
 sudo apt install gcc make libc6-dev
+
+# Optional: For enhanced stack unwinding (improves debugging)
+sudo apt install libunwind-dev
 
 # Verify C compiler
 gcc --version
@@ -87,7 +90,7 @@ xcode-select --install
 #### **Install Python (if needed)**
 ```bash
 # Using Homebrew (recommended)
-brew install python@3.11
+brew install python@3.10
 
 # Or download from python.org
 ```
@@ -130,17 +133,19 @@ choco install visualstudio2022buildtools
 
 #### **Build C Extensions (if tools available)**
 ```bash
-# In Git Bash or PowerShell
-cd django_mercury/c_core
-# Windows build process uses setup.py
-cd ../..
+# In Git Bash or PowerShell from project root
 python setup.py build_ext --inplace
+
+# Or use pure Python mode if build fails
+set DJANGO_MERCURY_PURE_PYTHON=1
+pip install -e ".[dev]"
 ```
 
 #### **Windows-Specific Notes**
-- **Pure Python Fallback**: Works without C compiler
+- **Pure Python Fallback**: Works without C compiler - set `DJANGO_MERCURY_PURE_PYTHON=1`
 - **PowerShell vs Git Bash**: Both work, Git Bash recommended
 - **Path Issues**: Use forward slashes in paths
+- **Environment Variables**: Use `$env:VAR="value"` in PowerShell or `set VAR=value` in CMD
 
 ## Verify Your Setup
 
@@ -152,29 +157,52 @@ python test_runner.py --coverage --verbose
 # C tests (Linux/macOS only)
 ./c_test_runner.sh test
 
-# Check code style
+# Check code style (requires dev dependencies)
 black --check django_mercury/
-ruff check django_mercury/
+ruff check django_mercury/  # Note: Ruff config is in pyproject.toml
+
+# Type checking
+mypy django_mercury/
+
+# Import sorting
+isort --check-only django_mercury/
 ```
 
 ### **Expected Output**
 ```
 Starting Timed Test Run
 ==================================================
-Legend: GREEN <0.1s | YELLOW 0.1-0.5s | RED >0.5s | PURPLE >2s
+Legend: 🟢 <0.1s | 🟡 0.1-0.5s | 🔴 >0.5s | 💀 >2s
 ==================================================
 
-Running: tests.core.test_colors ... GREEN 0.023s PASS
-Running: tests.core.test_metrics ... GREEN 0.045s PASS
-Running: tests.integration.test_django ... YELLOW 0.156s PASS
+Running: tests.core.test_colors ... 🟢 0.023s PASS
+Running: tests.core.test_metrics ... 🟢 0.045s PASS
+Running: tests.integration.test_django_integration ... 🟡 0.156s PASS
+Running: tests.django_integration.test_mercury_config ... 🟢 0.067s PASS
 
 PERFORMANCE SUMMARY
-Total time: 2.34s
-Tests: 47 passed, 0 failed
-Coverage: 87%
+Total time: 3.2s
+Tests: 45+ passed, 0 failed
+Coverage: 78-85% (varies by platform)
+
+📊 Test Performance Distribution:
+🟢 Fast (<0.1s):     85%
+🟡 Medium (0.1-0.5s): 12% 
+🔴 Slow (>0.5s):      3%
+💀 Very Slow (>2s):   0%
 ```
 
 ## Development Tools Setup
+
+### **Dependency Details**
+
+The `.[dev]` installation includes these tools:
+- **pytest** & **pytest-cov**: Testing framework with coverage
+- **black**: Code formatting (configured in pyproject.toml)
+- **ruff**: Fast Python linter (replaces flake8)
+- **isort**: Import sorting
+- **mypy**: Static type checking
+- **coverage**: Coverage reporting for test_runner.py
 
 ### **IDE Configuration**
 
@@ -235,12 +263,12 @@ pre-commit run --all-files
             "console": "integratedTerminal"
         },
         {
-            "name": "Python: Django Tests",
+            "name": "Python: C Test Runner",
             "type": "python", 
             "request": "launch",
-            "program": "${workspaceFolder}/manage.py",
+            "program": "${workspaceFolder}/c_test_runner.sh",
             "args": ["test"],
-            "django": true
+            "console": "integratedTerminal"
         }
     ]
 }
@@ -275,12 +303,25 @@ Django-Mercury-Performance-Testing/
 # Reinstall in development mode
 pip uninstall django-mercury-performance
 pip install -e ".[dev]"
+
+# Or if you installed from PyPI:
+pip uninstall django-mercury-performance
+pip install django-mercury-performance
 ```
 
 #### **C Extension Build Fails**
 ```bash
 # Use pure Python fallback
+# Linux/macOS:
 export DJANGO_MERCURY_PURE_PYTHON=1
+
+# Windows PowerShell:
+$env:DJANGO_MERCURY_PURE_PYTHON="1"
+
+# Windows CMD:
+set DJANGO_MERCURY_PURE_PYTHON=1
+
+# Then install:
 pip install -e ".[dev]"
 ```
 
@@ -305,6 +346,9 @@ sudo chown -R $USER:$USER ~/.local/
 #### **Linux: `gcc: command not found`**
 ```bash
 sudo apt install build-essential
+
+# For better C extension features:
+sudo apt install libunwind-dev
 ```
 
 #### **macOS: `xcrun: error: invalid active developer path`**
@@ -314,7 +358,14 @@ xcode-select --install
 
 #### **Windows: `Microsoft Visual C++ 14.0 is required`**
 - Install Visual Studio Build Tools
-- Or use pure Python mode: `set DJANGO_MERCURY_PURE_PYTHON=1`
+- Or use pure Python mode:
+  ```cmd
+  # Windows CMD:
+  set DJANGO_MERCURY_PURE_PYTHON=1
+  
+  # Windows PowerShell:
+  $env:DJANGO_MERCURY_PURE_PYTHON="1"
+  ```
 
 ## Performance Optimization
 
@@ -327,7 +378,12 @@ python test_runner.py --no-coverage
 python test_runner.py --module core
 
 # Use pure Python for debugging
+# Linux/macOS:
 export DJANGO_MERCURY_PURE_PYTHON=1
+# Windows PowerShell:
+$env:DJANGO_MERCURY_PURE_PYTHON="1"
+# Windows CMD:
+set DJANGO_MERCURY_PURE_PYTHON=1
 ```
 
 ### **C Extension Development**
