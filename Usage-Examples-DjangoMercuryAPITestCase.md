@@ -1,1 +1,1 @@
-# Usage Examples DjangoMercuryAPITestCase
+# DjangoMercuryAPITestCase - Quick and Easy, good for Beginners
