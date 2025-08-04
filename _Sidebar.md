@@ -15,6 +15,7 @@
 - [⚙️ C Standards](Contributing-C-Standards)
 - [🧪 Testing Python](Development-Testing-Python)
 - [🔬 Testing C](Development-Testing-C)
+- [GitHub Actions Deployment Guide](GitHub-Actions-Deployment-Guide)
 
 ## 👥 Community
 - [📜 Code of Conduct](Code-of-Conduct)
