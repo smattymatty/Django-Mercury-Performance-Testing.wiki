@@ -11,6 +11,8 @@ Django Mercury welcomes contributors of all experience levels:
 - **Documentation writers**: Make our docs clearer and more inclusive
 - **Testers**: Help us find bugs and edge cases
 
+> **Note**: We maintain high code quality through a thorough review process. Every contribution requires multiple approvals to ensure safety, learning, and maintainability. Don't worry - we'll guide you through it!
+
 ## Quick Setup (5 minutes)
 
 ### 1. Fork & Clone
@@ -78,6 +80,8 @@ python test_runner.py --coverage --verbose
 git checkout -b feature/your-contribution
 ```
 
+> **Important**: All changes must be submitted via Pull Request. Direct pushes to main or development branches are not allowed. This ensures every change gets proper review and maintains our quality standards.
+
 ### 3. Make Your Changes
 Follow our coding standards:
 - **Python**: [Contributing Python Standards](Contributing-Python-Standards)
@@ -115,6 +119,15 @@ Then create a Pull Request on GitHub!
 
 ## Pull Request Guidelines
 
+### **Review Requirements**
+
+> **Important**: Django Mercury has strict review requirements to maintain quality and ensure learning opportunities:
+
+- **3 Required Approvals**: Every PR needs approval from 3 reviewers
+- **Code Owner Approval**: Changes to core files require approval from designated code owners
+- **Conversation Resolution**: All review comments must be resolved before merging
+- **Fresh Reviews**: New commits dismiss previous approvals - reviewers must re-approve
+
 ### **Title Format**
 ```
 type: brief description
@@ -141,9 +154,22 @@ Brief description of what this PR does.
 - [ ] Added new tests if needed
 - [ ] Documentation updated
 
+## Review Checklist
+- [ ] Code follows project standards
+- [ ] No security vulnerabilities introduced
+- [ ] Performance impact considered
+- [ ] Breaking changes documented
+
 ## Closes
 Fixes #issue-number
 ```
+
+### **Tips for Faster Reviews**
+- Keep PRs small and focused on one issue
+- Write clear commit messages
+- Respond promptly to review comments
+- Test thoroughly before requesting review
+- Be patient - quality takes time!
 
 ## Learning Resources
 
@@ -166,10 +192,23 @@ Fixes #issue-number
 - **Office Hours**: Weekly community calls
 
 ### **Review Process**
-1. **Automated Checks**: CI/CD runs tests and style checks
-2. **Code Review**: Maintainers and community provide feedback
-3. **Iteration**: Make changes based on feedback
-4. **Approval**: Once approved, we'll merge your contribution!
+
+Our thorough review process ensures quality and learning:
+
+1. **Automated Checks**: CI/CD runs tests, style checks, and security scans
+2. **Initial Review**: First reviewer provides feedback and opens conversations
+3. **Resolve Conversations**: Address all feedback and mark conversations as resolved
+4. **Multiple Approvals**: Get 3 approvals (including code owners if needed)
+   - Note: Pushing new commits will dismiss existing approvals
+   - Reviewers must re-approve after seeing your changes
+5. **Final Checks**: Ensure all conversations are resolved and CI passes
+6. **Merge**: A maintainer will merge once all requirements are met
+
+**What if my PR is stuck?**
+- Check that all conversations are resolved
+- Ensure CI checks are passing
+- Politely request review in the PR comments
+- Join our Discord for help
 
 ## Recognition
 
@@ -178,6 +217,31 @@ We celebrate all contributions:
 - **Release Notes**: Significant contributions mentioned
 - **Community Spotlight**: Featured in our community updates
 - **Mentorship Opportunities**: Help other new contributors
+
+## Important Notes About Our Review Process
+
+### **Why Such Strict Requirements?**
+
+Our review requirements might seem strict, but they serve important purposes:
+
+1. **Quality Assurance**: Multiple reviewers catch different issues
+2. **Knowledge Sharing**: Reviews are learning opportunities for everyone
+3. **Safety**: Critical code needs careful examination
+4. **Community Building**: Reviews help you connect with other contributors
+
+### **For New Contributors**
+
+Don't be intimidated! We're here to help:
+- **Mentorship Available**: Request a mentor for your first PR
+- **Patient Reviews**: We explain our feedback clearly
+- **Learning Focus**: Reviews are teaching moments, not criticism
+- **Community Support**: Discord and discussions for questions
+
+### **Review Timeline**
+
+- Small PRs (< 100 lines): Usually reviewed within 2-3 days
+- Medium PRs (100-500 lines): May take 3-5 days
+- Large PRs (> 500 lines): Consider splitting into smaller PRs
 
 ## Why Contribute?
 
