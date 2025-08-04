@@ -1,798 +1,816 @@
-# Contributing Python Standards
+# Django Mercury Python Standards
 
-Code style and standards for Python contributions to Django Mercury.
+> **Clear code removes barriers to education. When we write clearly, we make learning accessible to everyone.**
 
-## Philosophy
+These standards reflect current implementation and future goals. We write for developers worldwide - from students in Gaza to engineers in Silicon Valley.
 
-Django Mercury Python code should be:
-- **Clear**: Easy to understand for developers worldwide
-- **Consistent**: Following established Python conventions
-- **Tested**: Comprehensive test coverage with performance focus
-- **Documented**: Self-explaining with helpful docstrings
-- **Inclusive**: Accessible to developers of all experience levels
+## Core Philosophy
 
-## Code Formatting
+Django Mercury follows the **80/20 Human-in-the-Loop** principle:
+- **80% Automation**: The framework handles monitoring, detection, and analysis
+- **20% Human Control**: You make decisions and optimizations
+- **100% Human Responsibility**
 
-### **Black (Code Formatter)**
-```bash
-# Format all code
-black django_mercury/
+Other core principals include:
+- **Educational First**: Tools teach optimization, not just find problems
+- **Global Access**: Simple English that translates well to Arabic, French, Spanish
+- **Graceful Degradation**: Python fallbacks when C extensions unavailable
+- **Performance Conscious**: Fast tests, efficient code, minimal overhead
 
-# Check formatting
-black --check django_mercury/
+## Project Configuration
 
-# Format specific file  
-black django_mercury/python_bindings/monitor.py
+### Build System (pyproject.toml)
+```toml
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+python_requires = ">=3.8"
+dependencies = [
+    "Django>=3.2",
+    "djangorestframework>=3.12.0",
+    "psutil>=5.9.0",
+    "jsonschema>=4.0.0",
+]
 ```
 
-**Configuration** (pyproject.toml):
+### Code Quality Tools
+
+**Black Configuration:**
 ```toml
 [tool.black]
 line-length = 100
-target-version = ['py38', 'py39', 'py310', 'py311', 'py312']
+target-version = ['py38', 'py39', 'py310', 'py311']
 ```
 
-### **Import Organization (isort)**
-```bash
-# Sort imports
-isort django_mercury/
-
-# Check import order
-isort --check-only django_mercury/
+**isort Configuration:**
+```toml
+[tool.isort]
+profile = "black"
+line_length = 100
+multi_line_output = 3
+include_trailing_comma = true
 ```
 
-**Import Order**:
-```python
-# 1. Standard library
-import os
-import sys
-from typing import Optional, Dict
-
-# 2. Django/DRF
-from django.test import TestCase
-from rest_framework.test import APITestCase
-
-# 3. Third-party
-import psutil
-from memory_profiler import profile
-
-# 4. Local imports
-from django_mercury.python_bindings.monitor import EnhancedPerformanceMonitor
-from .colors import EduLiteColorScheme
+**Ruff Configuration:**
+```toml
+[tool.ruff]
+line-length = 100
+target-version = "py38"
+select = ["E", "F", "W", "C90", "I", "N"]
 ```
 
-## Code Structure
+**MyPy Configuration:**
 
-### **Class Design**
-```python
-class EnhancedPerformanceMonitor:
-    """Monitor Django application performance with detailed metrics.
-    
-    Provides comprehensive performance tracking including:
-    - Response time measurement
-    - Database query analysis  
-    - Memory usage profiling
-    - N+1 query detection
-    
-    Example:
-        with EnhancedPerformanceMonitor() as monitor:
-            response = client.get('/api/users/')
-            
-        print(f"Response time: {monitor.response_time:.2f}ms")
-    """
-    
-    def __init__(self, operation_name: str = "unknown") -> None:
-        """Initialize performance monitor.
-        
-        Args:
-            operation_name: Human-readable name for the operation being monitored
-        """
-        self.operation_name = operation_name
-        self._start_time: Optional[float] = None
-        self._metrics: Dict[str, Any] = {}
-```
-
-### **Function Design**
-```python
-def analyze_query_patterns(
-    queries: List[Dict[str, Any]], 
-    threshold: int = 5
-) -> Dict[str, Any]:
-    """Analyze database queries for N+1 patterns and performance issues.
-    
-    Args:
-        queries: List of query dictionaries with 'sql' and 'time' keys
-        threshold: Minimum number of similar queries to trigger N+1 detection
-        
-    Returns:
-        Dictionary containing:
-        - 'n_plus_one_detected': Boolean indicating if N+1 pattern found
-        - 'severity': String severity level ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')
-        - 'recommendations': List of optimization suggestions
-        - 'similar_queries': Groups of similar queries
-        
-    Raises:
-        ValueError: If queries list is empty or malformed
-        
-    Example:
-        >>> queries = [{'sql': 'SELECT * FROM users WHERE id = 1', 'time': 0.01}]
-        >>> result = analyze_query_patterns(queries)
-        >>> print(result['n_plus_one_detected'])
-        False
-    """
-    if not queries:
-        raise ValueError("Queries list cannot be empty")
-        
-    # Implementation here
-    return {
-        'n_plus_one_detected': False,
-        'severity': 'LOW', 
-        'recommendations': [],
-        'similar_queries': []
-    }
-```
-
-## Type Hints and mypy Compliance
-
-### **Strict Type Hints Required**
-
-All Django Mercury Python code MUST pass mypy with strict settings. Type hints are mandatory for all functions, methods, and class attributes.
-
-**mypy Configuration** (pyproject.toml):
+*Current State (Reality):*
 ```toml
 [tool.mypy]
-strict = true
-warn_unused_ignores = true
-warn_redundant_casts = true
+python_version = "3.8"
+warn_return_any = true
 warn_unused_configs = true
-disallow_any_generics = true
-disallow_subclassing_any = true
-disallow_untyped_calls = true
-disallow_untyped_defs = true
+disallow_untyped_defs = false  # Currently false
+ignore_missing_imports = true
+```
+
+*Target State (Goal - ALL new code MUST follow):*
+```toml
+[tool.mypy]
+strict = true  # Goal for all new modules
+python_version = "3.8"
+warn_unused_ignores = true
+disallow_untyped_defs = true  # Required for new code
 disallow_incomplete_defs = true
 check_untyped_defs = true
-disallow_untyped_decorators = true
 no_implicit_optional = true
-warn_return_any = true
 show_error_codes = true
 ```
 
-**Required Type Annotations:**
-```python
-from typing import (
-    Optional, Dict, List, Union, Any, Callable, Protocol, 
-    TypeVar, Generic, ClassVar, Final, Literal, overload
-)
-from typing_extensions import TypedDict, NotRequired  # For compatibility
-from collections.abc import Iterator, Iterable
-import typing
+## Type Hints Standards (REQUIRED for New Code)
 
-# All function parameters and return types must be annotated
-def monitor_django_view(
-    operation_name: str,
-    timeout: Optional[float] = None,
-    enable_memory_tracking: bool = True
-) -> EnhancedPerformanceMonitor:
-    """Monitor Django view performance."""
-    
-# All class attributes must be annotated
+### Why Type Hints Matter
+- **AI Agents**: Type hints help AI understand your code
+- **Global Teams**: Clear types reduce confusion across languages
+- **Fewer Bugs**: MyPy catches errors before runtime
+- **Better Documentation**: Types explain what functions expect
+
+### Current Implementation Patterns
+```python
+from typing import Optional, Dict, List, Tuple, Union, Any, TYPE_CHECKING
+
+def validate_mercury_config(
+    config: Dict[str, Any]
+) -> Tuple[bool, Optional[List[str]]]:
+    """Returns (is_valid, error_messages)."""
+    pass
+```
+
+**Complex Return Types:**
+```python
+def get_metrics(
+    self
+) -> Tuple[float, float, int, Optional[Dict[str, Any]]]:
+    """Returns (response_time, memory, queries, metadata)."""
+    pass
+```
+
+**TYPE_CHECKING for Circular Imports:**
+```python
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django_mercury.monitor import PerformanceMonitor
+```
+
+### Dataclass Patterns (9 files using dataclasses)
+
+**Performance Metrics:**
+```python
+from dataclasses import dataclass, field
+from typing import Optional, List, Dict
+
+@dataclass
 class PerformanceMetrics:
-    response_time: float
-    query_count: int
-    memory_usage: float
-    n_plus_one_detected: bool
-    operation_type: Literal['view', 'model', 'serializer', 'query']
-    
-    # Class variables must use ClassVar
-    default_thresholds: ClassVar[Dict[str, float]] = {
-        'response_time': 100.0,
-        'query_count': 10.0
-    }
-    
-    def __init__(self, operation_name: str) -> None:
-        self.operation_name: Final[str] = operation_name
-        self._metrics: Dict[str, Union[int, float]] = {}
-
-# Use TypedDict for structured dictionaries
-class QueryDict(TypedDict):
-    sql: str
-    time: float
-    params: List[Any]
-    query_type: NotRequired[str]  # Optional field
-
-# Protocol for duck typing
-class PerformanceMonitorProtocol(Protocol):
-    def start_monitoring(self) -> None: ...
-    def stop_monitoring(self) -> Dict[str, Any]: ...
-    def get_metrics(self) -> PerformanceMetrics: ...
-
-# Generic types for reusable components
-T = TypeVar('T')
-class MercuryBuffer(Generic[T]):
-    def __init__(self, capacity: int) -> None:
-        self._items: List[T] = []
-        self._capacity: Final[int] = capacity
-    
-    def add(self, item: T) -> None:
-        """Add item to buffer."""
-        if len(self._items) >= self._capacity:
-            self._items.pop(0)
-        self._items.append(item)
-    
-    def get_all(self) -> List[T]:
-        """Get all items in buffer."""
-        return self._items.copy()
+    """Core performance metrics with defaults."""
+    response_time: float = 0.0
+    memory_overhead: float = 0.0
+    query_count: int = 0
+    cache_hits: int = 0
+    cache_misses: int = 0
+    n_plus_one_detected: bool = False
+    metadata: Dict[str, Any] = field(default_factory=dict)
 ```
 
-### **Type Checking Requirements**
-
-**All code must pass mypy strict mode before submission:**
-
-```bash
-# Run mypy on entire codebase (must pass with zero errors)
-mypy django_mercury/
-
-# Check specific module with verbose output
-mypy --strict django_mercury/python_bindings/monitor.py
-
-# Generate mypy report
-mypy --html-report mypy_report django_mercury/
-
-# Check for unused type ignores
-mypy --warn-unused-ignores django_mercury/
-```
-
-**Common Type Patterns:**
-
+**Configuration Dataclasses:**
 ```python
-# Proper exception handling with types
-from typing import Type, TypeGuard
+@dataclass
+class ThresholdConfig:
+    """Threshold configuration with validation."""
+    response_time_ms: float = 200.0
+    memory_overhead_mb: float = 50.0
+    query_count_max: int = 20
+    cache_hit_ratio_min: float = 0.7
+    
+    def __post_init__(self):
+        """Validate thresholds on initialization."""
+        if self.response_time_ms < 0:
+            raise ValueError("Response time cannot be negative")
+```
 
-def handle_performance_error(
-    error: Exception, 
-    error_type: Type[Exception]
-) -> bool:
-    """Handle performance monitoring errors."""
-    return isinstance(error, error_type)
+## Import Organization
 
-# Type guards for runtime type checking
-def is_query_dict(obj: Any) -> TypeGuard[QueryDict]:
-    """Check if object is a valid QueryDict."""
-    return (
-        isinstance(obj, dict) and
-        'sql' in obj and
-        'time' in obj and
-        isinstance(obj['sql'], str) and
-        isinstance(obj['time'], (int, float))
-    )
+### Standard Import Order
+```python
+# Standard library imports
+import os
+import sys
+from pathlib import Path
+from typing import Dict, Optional, List
 
-# Overloaded functions for different return types
-@overload
-def get_metric(name: Literal['response_time']) -> float: ...
+# Third-party imports
+import django
+from django.test import TestCase
+from rest_framework.test import APITestCase
 
-@overload
-def get_metric(name: Literal['query_count']) -> int: ...
+# Local imports - relative for internal modules
+from .monitor import PerformanceMonitor
+from .constants import MAX_VALUES, THRESHOLDS
+from ..utils import format_time
+```
 
-@overload
-def get_metric(name: str) -> Union[int, float]: ...
+### Lazy Loading Pattern (__init__.py)
+```python
+"""Django Mercury - Performance Testing Framework
 
-def get_metric(name: str) -> Union[int, float]:
-    """Get metric value by name."""
-    # Implementation here
-    pass
+Lazy loading for optimal import performance.
+"""
 
-# Proper async typing
-from typing import Awaitable, Coroutine
+__version__ = "0.5.10"
 
-async def async_monitor_performance(
-    operation_name: str
-) -> PerformanceMetrics:
-    """Monitor performance asynchronously."""
-    # Implementation here
-    pass
+# Core exports - always available
+from .python_bindings.django_integration_mercury import (
+    DjangoMercuryAPITestCase,
+    DjangoPerformanceAPITestCase,
+)
 
-# Context manager typing
-from typing import ContextManager
+# Lazy imports for optional components
+def __getattr__(name):
+    """Lazy load heavy components only when needed."""
+    if name == "PerformanceMonitor":
+        from .monitor import PerformanceMonitor
+        return PerformanceMonitor
+    elif name == "monitor_django_view":
+        from .monitor import monitor_django_view
+        return monitor_django_view
+    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
+
+__all__ = [
+    "DjangoMercuryAPITestCase",
+    "DjangoPerformanceAPITestCase",
+    "PerformanceMonitor",
+    "monitor_django_view",
+]
+```
+
+## Error Handling Patterns
+
+### Graceful C Extension Fallback
+```python
+try:
+    # Try C extension first
+    from django_mercury.c_core import performance_monitor
+    HAS_C_EXTENSIONS = True
+except ImportError:
+    # Fall back to pure Python
+    HAS_C_EXTENSIONS = False
+    from django_mercury.python_bindings.fallback import performance_monitor
+
+class PerformanceMonitor:
+    def __init__(self):
+        if HAS_C_EXTENSIONS:
+            self._impl = performance_monitor.CMonitor()
+        else:
+            self._impl = performance_monitor.PythonMonitor()
+            if not self._warning_shown:
+                logger.warning("C extensions not available, using Python fallback")
+```
+
+### Validation with Detailed Errors
+```python
+def validate_thresholds(
+    thresholds: Dict[str, Union[int, float]]
+) -> Tuple[bool, Optional[List[str]]]:
+    """Validate with detailed error messages."""
+    errors = []
+    
+    if "response_time_ms" in thresholds:
+        if thresholds["response_time_ms"] < 0:
+            errors.append("Response time cannot be negative")
+        elif thresholds["response_time_ms"] > MAX_VALUES["RESPONSE_TIME_MS"]:
+            errors.append(f"Response time exceeds maximum {MAX_VALUES['RESPONSE_TIME_MS']}ms")
+    
+    if errors:
+        logger.warning(f"Validation failed: {errors}")
+        return False, errors
+    
+    return True, None
+```
+
+## Django Integration Patterns
+
+### Test Case Architecture
+```python
+class DjangoMercuryAPITestCase(APITestCase):
+    """Enhanced test case with automatic performance monitoring."""
+    
+    # Class-level configuration
+    _mercury_enabled: bool = True
+    _auto_scoring: bool = True
+    _thresholds: Dict[str, Any] = {}
+    
+    @classmethod
+    def setUpClass(cls):
+        """Initialize Mercury at class level."""
+        super().setUpClass()
+        cls._load_configuration()
+        cls._setup_monitoring()
+    
+    def setUp(self):
+        """Per-test setup with monitoring."""
+        super().setUp()
+        if self._mercury_enabled:
+            self._start_test_monitoring()
+    
+    def tearDown(self):
+        """Cleanup and report."""
+        if self._mercury_enabled:
+            self._finalize_test_monitoring()
+        super().tearDown()
+```
+
+### Context Manager Pattern
+```python
 from contextlib import contextmanager
 
 @contextmanager
-def performance_context(name: str) -> Iterator[PerformanceMetrics]:
-    """Context manager for performance monitoring."""
-    metrics = PerformanceMetrics(name)
+def monitor_django_view(operation_name: str, **kwargs):
+    """Context manager for manual monitoring."""
+    monitor = PerformanceMonitor(operation_name, **kwargs)
     try:
-        yield metrics
+        monitor.start()
+        yield monitor
     finally:
-        metrics.finalize()
+        monitor.stop()
+        if monitor.auto_report:
+            monitor.print_report()
 ```
 
-**Type Checking in CI/CD:**
+## Logging Standards
 
-All pull requests must pass:
-```bash
-# These commands must return exit code 0
-mypy django_mercury/ --strict
-pyright django_mercury/  # Optional: additional type checker
-```
-
-## Testing Standards
-
-### **Test Structure**
+### Logger Configuration
 ```python
-import unittest
-from unittest.mock import patch, MagicMock
-from django.test import TestCase
-from django_mercury import DjangoMercuryAPITestCase
+import logging
+from typing import Optional
 
-class TestPerformanceMonitoring(TestCase):
-    """Test performance monitoring functionality."""
+def get_logger(name: str) -> logging.Logger:
+    """Get or create a logger with consistent configuration."""
+    logger = logging.getLogger(f"django_mercury.{name}")
     
-    def setUp(self) -> None:
-        """Set up test fixtures."""
-        self.monitor = EnhancedPerformanceMonitor("test_operation")
-        
-    def test_response_time_measurement(self) -> None:
-        """Test that response time is measured accurately."""
-        # Arrange
-        expected_min_time = 0.001  # 1ms minimum
-        
-        # Act
-        with self.monitor:
-            time.sleep(0.01)  # 10ms operation
-            
-        # Assert
-        self.assertGreaterEqual(self.monitor.response_time, expected_min_time)
-        self.assertLess(self.monitor.response_time, 0.1)  # Should be under 100ms
-        
-    @patch('django_mercury.python_bindings.monitor.psutil')
-    def test_memory_monitoring_with_mock(self, mock_psutil: MagicMock) -> None:
-        """Test memory monitoring with mocked psutil."""
-        # Arrange
-        mock_psutil.Process.return_value.memory_info.return_value.rss = 1024 * 1024  # 1MB
-        
-        # Act
-        memory_usage = self.monitor._get_memory_usage()
-        
-        # Assert
-        self.assertEqual(memory_usage, 1.0)  # 1MB in MB units
-        mock_psutil.Process.assert_called_once()
-
-class TestNPlusOneDetection(DjangoMercuryAPITestCase):
-    """Integration tests for N+1 query detection."""
-    
-    @classmethod
-    def setUpClass(cls) -> None:
-        """Set up test class with Mercury configuration."""
-        super().setUpClass()
-        cls.configure_mercury(
-            enabled=True,
-            auto_scoring=False,  # Manual scoring for testing
-            educational_guidance=False  # Cleaner test output
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        formatter = logging.Formatter(
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
         )
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+        logger.setLevel(logging.WARNING)  # Default level
     
-    def test_detects_n_plus_one_pattern(self) -> None:
-        """Test that N+1 queries are properly detected."""
-        # This test would create actual N+1 scenario
-        # and verify Mercury detects it
-        pass
+    return logger
 ```
 
-### **Performance Testing**
+### Logging Patterns
 ```python
-class TestPerformanceOfPerformanceTesting(unittest.TestCase):
-    """Meta-tests: test that our performance testing is performant."""
-    
-    def test_monitoring_overhead_is_minimal(self) -> None:
-        """Test that performance monitoring adds <2% overhead."""
-        # Baseline measurement
-        start_time = time.perf_counter()
-        self._dummy_operation()
-        baseline_time = time.perf_counter() - start_time
-        
-        # Monitored measurement
-        with EnhancedPerformanceMonitor() as monitor:
-            start_time = time.perf_counter()
-            self._dummy_operation()
-            monitored_time = time.perf_counter() - start_time
-            
-        # Assert overhead is minimal
-        overhead_ratio = (monitored_time - baseline_time) / baseline_time
-        self.assertLess(overhead_ratio, 0.02, "Monitoring overhead should be <2%")
-        
-    def _dummy_operation(self) -> None:
-        """Simulate typical Django operation."""
-        for _ in range(1000):
-            _ = {"key": "value", "number": 42}
+logger = get_logger(__name__)
+
+class PerformanceMonitor:
+    def start(self):
+        logger.debug(f"Starting monitoring for {self.operation_name}")
+        try:
+            self._do_start()
+        except Exception as e:
+            logger.error(f"Failed to start monitoring: {e}", exc_info=True)
+            raise
 ```
 
-## Documentation Standards
+## Documentation Standards (Write for the World)
 
-### **Docstring Format (Google Style)**
+### Writing Principles
+1. **Simple English**: Use words that translate well
+2. **Active Voice**: "The function returns data" not "Data is returned"
+3. **One Idea Per Line**: Short sentences. Clear meaning.
+4. **Explain Why**: Help developers understand the purpose
+
+### Module Docstrings
 ```python
-def calculate_performance_score(
-    response_time: float,
-    query_count: int, 
-    memory_usage: float,
-    weights: Optional[Dict[str, float]] = None
-) -> Dict[str, Any]:
-    """Calculate overall performance score based on multiple metrics.
-    
-    Uses a weighted scoring algorithm to combine response time, query count,
-    and memory usage into a single performance score with letter grade.
-    
-    Args:
-        response_time: Response time in milliseconds
-        query_count: Number of database queries executed
-        memory_usage: Memory usage in megabytes
-        weights: Optional custom weights for each metric. Defaults to
-            {'response_time': 0.4, 'query_count': 0.4, 'memory': 0.2}
-    
-    Returns:
-        Dictionary containing:
-            score: Numerical score (0-100)
-            grade: Letter grade (S, A+, A, B, C, D, F)
-            breakdown: Per-metric scores
-            recommendations: List of improvement suggestions
-    
-    Raises:
-        ValueError: If any metric is negative or weights don't sum to 1.0
-        
-    Example:
-        >>> score = calculate_performance_score(50.0, 5, 20.0)
-        >>> print(f"Grade: {score['grade']}")
-        Grade: A
-        
-    Note:
-        Scoring algorithm is designed for educational purposes, providing
-        clear feedback on what constitutes good performance.
-    """
-```
+"""Performance monitoring module for Django Mercury.
 
-### **Module Documentation**
-```python
-"""Performance monitoring module for Django applications.
-
-This module provides comprehensive performance testing capabilities including:
-- Response time measurement with statistical analysis
-- Database query monitoring and N+1 detection  
-- Memory usage profiling and leak detection
-- Performance scoring with educational feedback
-
-The module follows the 80/20 Human-in-the-Loop principle:
-- 80% automated monitoring and analysis
-- 20% human understanding and optimization decisions
-
-Classes:
-    EnhancedPerformanceMonitor: Main monitoring class
-    PerformanceMetrics: Data class for performance data
-    QueryAnalyzer: Database query analysis engine
-    
-Functions:
-    monitor_django_view: Context manager for view monitoring
-    analyze_query_patterns: N+1 query detection
-    calculate_performance_score: Educational scoring system
+This module provides the core monitoring functionality including:
+- Real-time performance tracking
+- Memory profiling
+- Query analysis
+- N+1 detection
 
 Example:
-    Basic usage for Django testing:
-    
-    >>> from django_mercury import DjangoMercuryAPITestCase
-    >>> 
-    >>> class MyAPITestCase(DjangoMercuryAPITestCase):
-    ...     def test_performance(self):
-    ...         response = self.client.get('/api/users/')
-    ...         # Performance automatically monitored and reported
+    >>> from django_mercury import monitor_django_view
+    >>> with monitor_django_view("UserListView") as monitor:
+    ...     response = client.get("/api/users/")
+    >>> print(monitor.metrics)
 """
 ```
 
-## Error Handling
-
-### **Exception Design**
+### Function Documentation (Google Style + Educational Context)
 ```python
-class MercuryPerformanceError(Exception):
-    """Base exception for Django Mercury performance testing."""
+def run_comprehensive_analysis(
+    self,
+    operation_name: str,
+    test_function: callable,
+    operation_type: str = "general",
+    **kwargs
+) -> Optional[PerformanceMetrics]:
+    """Run performance analysis on a test function.
+    
+    This function helps you find performance problems in your Django views.
+    It measures response time, counts database queries, and tracks memory.
+    
+    Args:
+        operation_name: Name for the operation (example: "UserListView").
+        test_function: Function that runs the test (no parameters).
+        operation_type: Type of view being tested. Options:
+            - 'list_view': Shows multiple items
+            - 'detail_view': Shows one item
+            - 'search_view': Searches for items
+            - 'create_view': Creates new items
+        **kwargs: Extra settings (see documentation for full list).
+    
+    Returns:
+        PerformanceMetrics with test results, or None if Mercury is disabled.
+        The metrics include response time, query count, and memory usage.
+    
+    Raises:
+        PerformanceThresholdExceeded: Test was too slow or used too many queries.
+        ValidationError: Settings are invalid.
+    
+    Example:
+        >>> # Test a user search endpoint
+        >>> metrics = self.run_comprehensive_analysis(
+        ...     "UserSearch",
+        ...     lambda: self.client.get("/api/users/search?q=test"),
+        ...     operation_type="search_view"
+        ... )
+        >>> print(f"Took {metrics.response_time}ms")
+    
+    Note:
+        This function teaches you about performance. It shows which
+        operations are slow and suggests improvements.
+    """
     pass
-
-class MonitoringError(MercuryPerformanceError):
-    """Raised when performance monitoring fails."""
-    
-    def __init__(self, message: str, operation_name: str, details: Optional[Dict] = None):
-        self.operation_name = operation_name
-        self.details = details or {}
-        super().__init__(f"Monitoring failed for '{operation_name}': {message}")
-
-class ThresholdExceededError(MercuryPerformanceError):
-    """Raised when performance thresholds are exceeded."""
-    
-    def __init__(self, metric_name: str, actual: float, threshold: float):
-        self.metric_name = metric_name
-        self.actual = actual
-        self.threshold = threshold
-        super().__init__(
-            f"{metric_name} threshold exceeded: {actual} > {threshold}"
-        )
 ```
 
-### **Error Handling Patterns**
-```python
-def monitor_performance(operation_name: str) -> EnhancedPerformanceMonitor:
-    """Create performance monitor with proper error handling."""
-    try:
-        monitor = EnhancedPerformanceMonitor(operation_name)
-        return monitor
-    except ImportError as e:
-        # Graceful fallback for missing dependencies
-        logger.warning(f"Performance monitoring disabled: {e}")
-        return MockPerformanceMonitor(operation_name)
-    except Exception as e:
-        # Log unexpected errors but don't break user's tests
-        logger.error(f"Performance monitoring failed: {e}")
-        return MockPerformanceMonitor(operation_name)
+## Testing Standards (Tests Must Be Fast!)
 
-# Usage with context manager
-def analyze_with_error_handling(queries: List[Dict]) -> Dict[str, Any]:
-    """Analyze queries with comprehensive error handling."""
-    if not queries:
-        return {'error': 'No queries provided', 'n_plus_one_detected': False}
+### Test Organization
+```
+tests/
+├── monitor/                      # Performance monitor tests
+├── django_integration/
+│   ├── mercury_api/             # Mercury API tests
+│   └── performance_api/         # Performance API tests  
+├── hooks/                       # Hook system tests
+├── bindings/                    # C binding tests
+├── core/                        # Core functionality tests
+├── config/                      # Configuration tests
+└── integration/                 # Full integration tests
+```
+
+### Running Tests
+```bash
+# Run all tests with timing analysis
+python test_runner.py
+
+# Run with coverage reporting
+python test_runner.py --coverage
+
+# Run specific module tests
+python test_runner.py --module monitor
+
+# Run C extension tests
+./c_test_runner.sh
+
+# CI mode (minimal output)
+python test_runner.py --ci
+```
+
+### Test Performance Requirements
+
+Our test runner uses color coding for test speed:
+- **GREEN (<0.1s)**: Excellent! This is the target.
+- **YELLOW (0.1-0.5s)**: Acceptable but could be faster.
+- **RED (0.5-2s)**: Too slow! Needs optimization.
+- **CRITICAL (>2s)**: Unacceptable! Must fix immediately.
+
+**Rules for Fast Tests:**
+1. **No sleep() calls**: Use mocks instead of waiting
+2. **Mock external services**: Don't make real HTTP requests
+3. **Use in-memory databases**: SQLite :memory: for tests
+4. **Minimal fixtures**: Create only needed test data
+5. **Batch database operations**: Reduce query count
+
+### Test Patterns
+```python
+import unittest
+from unittest.mock import Mock, patch, MagicMock
+
+class TestPerformanceMonitor(unittest.TestCase):
+    """Test performance monitoring functionality."""
+    
+    @classmethod
+    def setUpClass(cls):
+        """Set up expensive resources once."""
+        cls.shared_resource = create_expensive_resource()
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.monitor = PerformanceMonitor()
+        self.mock_client = Mock()
+    
+    @patch('django_mercury.monitor.time.perf_counter')
+    def test_timing_accuracy(self, mock_time):
+        """Test accurate time measurement."""
+        mock_time.side_effect = [0, 0.1, 0.2]  # Simulate time passing
         
-    try:
-        return _perform_analysis(queries)
-    except ValueError as e:
-        logger.warning(f"Query analysis failed: {e}")
-        return {'error': str(e), 'n_plus_one_detected': False}
-    except Exception as e:
-        logger.error(f"Unexpected error in query analysis: {e}")
-        return {'error': 'Analysis failed', 'n_plus_one_detected': False}
+        with monitor_django_view("test") as mon:
+            pass
+        
+        self.assertAlmostEqual(mon.metrics.response_time, 200.0, places=1)
 ```
 
-## Performance Guidelines
+## Constants and Configuration
 
-### **Efficiency Patterns**
+### Constants Module Pattern
 ```python
-# ✅ Good: Use generators for large datasets
-def process_large_query_log(queries: Iterable[Dict]) -> Iterator[Dict]:
-    """Process queries efficiently using generators."""
-    for query in queries:
-        if query['time'] > 0.1:  # Only process slow queries
-            yield analyze_single_query(query)
+# constants.py
+from typing import Dict, Any
 
-# ✅ Good: Cache expensive computations
+# Maximum values for validation
+MAX_VALUES: Dict[str, Any] = {
+    "RESPONSE_TIME_MS": 60000,  # 1 minute
+    "MEMORY_MB": 1024,          # 1 GB
+    "QUERY_COUNT": 1000,
+    "OPERATION_NAME_LENGTH": 255,
+}
+
+# Threshold categories
+RESPONSE_TIME_THRESHOLDS = {
+    "EXCELLENT": 50,
+    "GOOD": 100,
+    "ACCEPTABLE": 200,
+    "SLOW": 500,
+    "CRITICAL": 1000,
+}
+
+# Environment variables
+ENV_VARS = {
+    "MERCURY_ENABLED": "DJANGO_MERCURY_ENABLED",
+    "MERCURY_CONFIG": "DJANGO_MERCURY_CONFIG_PATH",
+    "FORCE_COLOR": "FORCE_COLOR",
+}
+```
+
+## Color and Formatting
+
+### Color System (colors.py pattern)
+```python
+from enum import Enum
+from typing import Optional
+
+class ColorScheme:
+    """Centralized color definitions."""
+    EXCELLENT = "#73bed3"
+    GOOD = "#4f8fba"
+    WARNING = "#de9e41"
+    CRITICAL = "#a53030"
+    SUCCESS = "#75a743"
+
+class PerformanceColors:
+    """Handle colored output with environment awareness."""
+    
+    def __init__(self, mode: ColorMode = ColorMode.AUTO):
+        self.mode = mode
+        self._supports_color = self._detect_color_support()
+    
+    def colorize(self, text: str, color: str, bold: bool = False) -> str:
+        """Apply color if supported."""
+        if not self._supports_color:
+            return text
+        # Apply ANSI color codes
+        return f"\033[38;2;{r};{g};{b}m{text}\033[0m"
+```
+
+## Performance Considerations
+
+### Memory Management
+```python
+class PerformanceMonitor:
+    """Monitor with automatic cleanup."""
+    
+    def __init__(self):
+        self._data = []
+        self._max_samples = 10000  # Prevent unbounded growth
+    
+    def add_sample(self, sample):
+        """Add sample with automatic pruning."""
+        self._data.append(sample)
+        if len(self._data) > self._max_samples:
+            # Keep most recent samples
+            self._data = self._data[-self._max_samples:]
+    
+    def __del__(self):
+        """Ensure cleanup on deletion."""
+        self.cleanup()
+```
+
+### Lazy Evaluation
+```python
+class PerformanceReport:
+    """Report with lazy calculation."""
+    
+    def __init__(self, metrics):
+        self._metrics = metrics
+        self._score = None  # Calculate on demand
+    
+    @property
+    def score(self):
+        """Calculate score only when accessed."""
+        if self._score is None:
+            self._score = self._calculate_score()
+        return self._score
+```
+
+## Strict Typing Migration (REQUIRED for New Code)
+
+### Current vs Target
+- **Current**: `disallow_untyped_defs = false` (legacy code)
+- **Required for NEW code**: Full strict typing
+- **Goal**: 100% type coverage by 2025
+
+### Rules for New Code
+**ALL new Python files MUST:**
+1. Start with `# mypy: strict` comment
+2. Type ALL function parameters and returns
+3. Type ALL class attributes
+4. Pass `mypy --strict` with zero errors
+
+### Migration Strategy
+1. Enable strict typing per module:
+   ```python
+   # mypy: strict
+   ```
+
+2. Gradual conversion pattern:
+   ```python
+   # Before
+   def process_data(data):
+       return data.get("value")
+   
+   # After
+   def process_data(data: Dict[str, Any]) -> Optional[Any]:
+       return data.get("value")
+   ```
+
+3. Use Protocol for duck typing:
+   ```python
+   from typing import Protocol
+   
+   class Monitorable(Protocol):
+       def get_metrics(self) -> Dict[str, float]: ...
+   ```
+
+## Educational Comments
+
+### Write Comments That Teach
+```python
+def detect_n_plus_one_queries(queries: List[QueryDict]) -> bool:
+    """Detect N+1 query problems in Django views.
+    
+    N+1 problem explained:
+    - You load a list of users (1 query)
+    - For each user, you load their profile (N queries)
+    - Total: N+1 queries instead of 1-2 optimized queries
+    
+    This causes slow page loads, especially with many items.
+    """
+    # Group similar queries to find repeated patterns
+    # Example: 'SELECT * FROM profile WHERE user_id = ?' repeated 100 times
+    similar_groups = self._group_similar_queries(queries)
+    
+    for group in similar_groups:
+        if len(group) > 10:  # More than 10 similar queries = problem
+            # Django solutions:
+            # 1. Use select_related() for foreign keys
+            # 2. Use prefetch_related() for many-to-many
+            # 3. Use only() to load specific fields
+            return True
+    
+    return False
+```
+
+### Avoid Complex Language
+```python
+# Bad: Uses idioms and complex terms
+def kick_off_perf_monitoring():  # "kick off" doesn't translate
+    """Fire up the monitoring engine and get the ball rolling."""
+    
+# Good: Simple and clear
+def start_performance_monitoring():
+    """Start monitoring application performance."""
+```
+
+## Common Patterns
+
+### Singleton Pattern for Configuration
+```python
+class MercuryConfig:
+    """Singleton configuration manager."""
+    _instance = None
+    
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._initialized = False
+        return cls._instance
+    
+    def __init__(self):
+        if not self._initialized:
+            self._load_config()
+            self._initialized = True
+```
+
+### Factory Pattern for Monitors
+```python
+def create_monitor(monitor_type: str, **kwargs) -> PerformanceMonitor:
+    """Factory for creating appropriate monitor type."""
+    monitors = {
+        "django": DjangoPerformanceMonitor,
+        "api": APIPerformanceMonitor,
+        "celery": CeleryPerformanceMonitor,
+    }
+    
+    monitor_class = monitors.get(monitor_type, PerformanceMonitor)
+    return monitor_class(**kwargs)
+```
+
+## Security Considerations
+
+### Input Sanitization
+```python
+def sanitize_operation_name(operation_name: str) -> str:
+    """Sanitize user input for safety."""
+    # Remove dangerous characters
+    dangerous_chars = ["<", ">", "&", '"', "'", "\n", "\r", "\0"]
+    sanitized = operation_name
+    for char in dangerous_chars:
+        sanitized = sanitized.replace(char, "")
+    
+    # Truncate to safe length
+    max_length = MAX_VALUES["OPERATION_NAME_LENGTH"]
+    if len(sanitized) > max_length:
+        sanitized = sanitized[:max_length-3] + "..."
+    
+    return sanitized
+```
+
+## Inclusive Language Guidelines
+
+### Use Welcoming Language
+```python
+# Bad: Gatekeeping
+"""Any competent developer knows this is simple."""
+
+# Good: Welcoming
+"""This function helps you understand performance monitoring."""
+```
+
+### Gender-Neutral Language
+```python
+# Bad
+"The user updates his settings"
+
+# Good
+"Users update their settings"
+"You update your settings"
+```
+
+### Clear Error Messages
+```python
+# Bad: Technical jargon
+raise ValueError("Invalid config dict")
+
+# Good: Helpful and clear
+raise ValueError(
+    "Configuration is missing required fields. "
+    "Please include: response_time_ms, query_count_max"
+)
+```
+
+## Commit Message Standards
+
+Format: `type: description`
+
+Types:
+- `feat`: New feature
+- `fix`: Bug fix
+- `perf`: Performance improvement
+- `refactor`: Code refactoring
+- `test`: Test changes
+- `docs`: Documentation
+- `style`: Code style
+- `chore`: Maintenance
+
+Examples:
+```
+feat: add PostgreSQL query analyzer
+fix: resolve N+1 detection in prefetch queries
+perf: optimize memory tracking with C extension
+test: add comprehensive Django 5.1 compatibility tests
+```
+
+## Performance Requirements for Mercury Code
+
+### Your Code Must Be Fast
+- **Import time**: <100ms for module imports
+- **Function calls**: <1ms for utility functions
+- **Memory usage**: <50MB for typical operations
+- **Test execution**: Aim for GREEN (<0.1s) in test runner
+
+### Optimization Patterns
+```python
+# Use generators for large datasets
+def process_queries(queries: Iterator[Query]) -> Iterator[Result]:
+    """Process queries one at a time to save memory."""
+    for query in queries:
+        yield self._analyze_single_query(query)
+
+# Cache expensive calculations
 from functools import lru_cache
 
 @lru_cache(maxsize=128)
 def calculate_query_hash(sql: str) -> str:
-    """Cache query hash calculations."""
+    """Cache query hashes to avoid recalculation."""
     return hashlib.md5(sql.encode()).hexdigest()
-
-# ❌ Avoid: Loading everything into memory
-def bad_process_queries(queries: List[Dict]) -> List[Dict]:
-    """Don't do this - loads everything at once."""
-    return [expensive_analysis(q) for q in queries]  # Memory explosion!
-```
-
-### **Threading Considerations**
-```python
-import threading
-from typing import ClassVar
-
-class ThreadSafePerformanceMonitor:
-    """Thread-safe performance monitoring."""
-    
-    _lock: ClassVar[threading.Lock] = threading.Lock()
-    _instances: ClassVar[Dict[int, 'ThreadSafePerformanceMonitor']] = {}
-    
-    def __init__(self, operation_name: str):
-        self.operation_name = operation_name
-        self.thread_id = threading.get_ident()
-        
-        with self._lock:
-            self._instances[self.thread_id] = self
-            
-    def cleanup(self) -> None:
-        """Clean up thread-local state."""
-        with self._lock:
-            self._instances.pop(self.thread_id, None)
-```
-
-## Code Quality Tools
-
-### **Linting Configuration**
-```bash
-# Run all quality checks
-ruff check django_mercury/
-black --check django_mercury/
-mypy django_mercury/
-isort --check-only django_mercury/
-```
-
-**ruff configuration** (pyproject.toml):
-```toml
-[tool.ruff]
-target-version = "py38"
-line-length = 100
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings  
-    "F",   # pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear
-    "C4",  # flake8-comprehensions
-    "UP",  # pyupgrade
-]
-ignore = [
-    "E501",  # line too long (handled by black)
-    "B008",  # do not perform function calls in argument defaults
-]
-```
-
-## Inclusive Coding
-
-### **Clear Variable Names**
-
-**Write code that developers worldwide can understand:**
-
-```python
-# Good: Clear names that translate well
-user_query_count = 5
-database_connection_timeout = 30.0
-n_plus_one_threshold = 10
-performance_score_calculation_weights = {'time': 0.4, 'queries': 0.4, 'memory': 0.2}
-
-# Avoid: Unclear abbreviations that confuse developers
-uqc = 5  # What does this mean?
-dct = 30.0  # Database connection timeout? Dictionary?
-npo_thresh = 10  # Not obvious to non-native English speakers
-wts = {'t': 0.4, 'q': 0.4, 'm': 0.2}  # Impossible to understand
-```
-
-**Inclusive Naming Guidelines:**
-
-```python
-# Use descriptive names that help all developers
-def calculate_database_query_performance(
-    queries: List[QueryDict],
-    response_time_milliseconds: float,
-    memory_usage_megabytes: float
-) -> Dict[str, Any]:
-    """Calculate performance score from database and response metrics."""
-    
-# Avoid technical jargon without explanation
-def calc_perf_score(q: List[Any], rt: float, mem: float) -> Dict[str, Any]:
-    """Bad: abbreviated names are hard to understand."""
-
-# Use consistent terminology throughout codebase
-CLASS_PERFORMANCE_THRESHOLDS = {
-    'response_time_ms': 100.0,
-    'query_count_max': 10,
-    'memory_usage_mb': 50.0
-}
-
-# Avoid mixing naming styles in same codebase
-class_perf_thresholds = {  # Inconsistent with above
-    'respTime': 100.0,       # Mixed camelCase
-    'maxQueries': 10,        # Different abbreviation style
-    'memMB': 50.0           # Inconsistent units
-}
-```
-
-### **Educational Comments**
-
-**Write comments that teach Django performance concepts:**
-
-```python
-def optimize_query_patterns(queries: List[QueryDict]) -> List[str]:
-    """Generate optimization suggestions for database queries.
-    
-    Analyzes query patterns to provide actionable advice for developers
-    learning Django ORM optimization techniques.
-    """
-    suggestions: List[str] = []
-    
-    # Group similar queries to detect N+1 patterns
-    # N+1 problem: Run 1 query + N additional queries for related data
-    # Example: Get users, then get profile for each user separately
-    query_groups = _group_similar_queries(queries)
-    
-    for group in query_groups:
-        if len(group) > N_PLUS_ONE_THRESHOLD:  # Default: 12 similar queries
-            # Django solutions for N+1 problems:
-            # - select_related(): Join related objects in single query
-            # - prefetch_related(): Fetch related objects in separate optimized queries
-            suggestions.append(
-                f"Found {len(group)} similar queries. "
-                f"Consider using select_related() or prefetch_related() "
-                f"to reduce database queries."
-            )
-    
-    return suggestions
-
-def calculate_memory_efficiency_score(
-    current_memory_mb: float, 
-    baseline_memory_mb: float
-) -> float:
-    """Calculate memory efficiency score for educational feedback.
-    
-    Helps students understand memory usage in their Django applications.
-    Lower memory usage gets higher scores.
-    """
-    # Memory efficiency calculation:
-    # - Baseline memory: Django app with no extra memory usage
-    # - Current memory: App memory during operation
-    # - Score: Higher score means more efficient memory usage
-    
-    if baseline_memory_mb <= 0:
-        # Defensive programming: prevent division by zero
-        return 0.0
-    
-    memory_overhead_ratio = current_memory_mb / baseline_memory_mb
-    
-    # Score calculation:
-    # - 1.0 ratio (no overhead) = 100 points
-    # - 2.0 ratio (double memory) = 50 points
-    # - Higher ratios get lower scores
-    efficiency_score = max(0.0, 100.0 * (2.0 - memory_overhead_ratio))
-    
-    return min(100.0, efficiency_score)  # Cap at 100 points
-```
-
-**Comment Guidelines:**
-
-```python
-# Good: Explain the "why" and educational context
-def detect_n_plus_one_queries(queries: List[QueryDict]) -> bool:
-    """Detect N+1 query patterns in Django applications.
-    
-    N+1 queries happen when you fetch a list of objects,
-    then fetch related data for each object separately.
-    This creates 1 + N database queries instead of 1 or 2.
-    """
-    # Implementation details...
-
-# Avoid: Comments that just repeat the code
-def detect_n_plus_one_queries(queries: List[QueryDict]) -> bool:
-    """Detect N+1 queries."""
-    # Loop through queries
-    # Check if N+1 pattern
-    # Return true if found
-```
-
-## Language and Translation Considerations
-
-**Write Python code that works for developers worldwide:**
-
-### **Simple English in Code**
-```python
-# Good: Simple words that translate well
-def start_performance_monitoring() -> None:
-    """Start monitoring Django application performance."""
-    
-def stop_performance_monitoring() -> PerformanceReport:
-    """Stop monitoring and create performance report."""
-
-# Avoid: Idioms and complex phrases in code
-def kick_off_perf_tracking() -> None:  # "kick off" doesn't translate well
-    """Fire up the performance monitoring engine."""
-
-def wrap_up_monitoring() -> PerformanceReport:  # "wrap up" is unclear
-    """Wind down the perf tracker and generate report."""
-```
-
-### **Consistent Terminology**
-```python
-# Use the same terms throughout the codebase
-QUERY_ANALYSIS_THRESHOLD = 12
-QUERY_SIMILARITY_MINIMUM = 0.8
-QUERY_OPTIMIZATION_SUGGESTIONS = [
-    "Use select_related() for foreign key relationships",
-    "Use prefetch_related() for many-to-many relationships"
-]
-
-# Avoid mixing terms for the same concept
-SQL_ANALYSIS_LIMIT = 12      # Different word: "analysis" vs "query"
-DB_QUERY_SIMILARITY_MIN = 0.8  # Different abbreviation: "DB" vs "QUERY"
-SQL_OPTIMIZATION_TIPS = []   # Different word: "tips" vs "suggestions"
 ```
 
 ---
 
-**Following these standards helps ensure Django Mercury remains accessible, maintainable, and educational for developers worldwide.**
+*These standards help Django Mercury stay accessible to developers worldwide. Follow them to make performance testing available to everyone.*
 
-*Next: [Contributing C Standards](Contributing-C-Standards)*
+**Remember**: We write code for students learning in Gaza, developers building in Nigeria, and engineers optimizing in Silicon Valley. Clear code changes the world.
