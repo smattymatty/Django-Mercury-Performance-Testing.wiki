@@ -2,8 +2,6 @@
 
 > **Clear code removes barriers to education. When we write clearly, we make learning accessible to everyone.**
 
-These standards reflect current implementation and future goals. We write for developers worldwide - from students in Gaza to engineers in Silicon Valley.
-
 ## Core Philosophy
 
 Django Mercury follows the **80/20 Human-in-the-Loop** principle:
