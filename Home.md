@@ -1,88 +1,142 @@
 # Django Mercury Wiki
 
-Django Mercury helps you test Django application performance and learn optimization techniques.
+> **Test Django app speed. Learn why it's slow. Fix it.**
 
-## Getting Started
+Django Mercury embodies the [80-20 Human-in-the-Loop philosophy](https://github.com/80-20-Human-In-The-Loop/Community/wiki/Tutorial-How-To-Write-80-20-Tools) - automating repetitive analysis while preserving human learning and decision-making.
 
-### New to Django Mercury?
-Start here to understand what Django Mercury does and how to use it.
+## 🚀 Quick Navigation
 
-- **[Quick Start Guide](Quick-Start)**: Install and use Django Mercury in 5 minutes
-- **[Architecture Overview](Architecture-Overview)**: How Django Mercury works under the hood
+### For New Users
+- [⚡ Quick Start Guide](Quick-Start) - Install and use Mercury in 5 minutes
+- [🔄 Workflow Best Practices](Workflow-Best-Practices) - Integrate Mercury into your development workflow
+- [🎓 Educational Mode](Educational-Mode) - Learn performance optimization interactively
+- [📊 Understanding Reports](Understanding-Reports) - Read and interpret performance grades
 
-### Ready to Contribute?
-Join our community and help improve Django Mercury for developers worldwide.
+### For Contributors
+- [🛠️ Development Setup](Development-Environment-Setup) - Set up your development environment
+- [🐍 Python Standards](Python-Standards) - Code style and contribution guidelines
+- [🧪 Testing Guide](Testing-Python) - How to test your contributions
 
-- **[Contributing Quick Start](Contributing-Quick-Start)**: Make your first contribution in 30 minutes
-- **[Development Environment Setup](Development-Environment-Setup)**: Set up Django Mercury for development
+### Plugin System
+- [🔌 Why Plugins?](Why-Plugins) - The 80-20 architecture philosophy
+- [🎓 Student Plugins](Student-Plugins) - Educational tools for learning
+- [💼 Expert Plugins](Expert-Plugins) - Professional efficiency tools
+- [🤖 Agent Plugins](Agent-Plugins) - AI integration and automation
 
-## Documentation
+## 🎯 The Three Audiences Pattern
 
-### Usage Guides
-- **[Quick Start Guide](Quick-Start)**: Basic installation and usage
-- **[Architecture Overview](Architecture-Overview)**: System design and components
+Django Mercury adapts to your needs through profiles:
+
+```bash
+# First-time setup - choose your profile
+mercury-test --profile student  # Educational mode with quizzes
+mercury-test --profile expert   # Fast, efficient testing
+mercury-test --profile agent    # Structured output for AI/CI
+```
+
+Each profile automatically configures the right plugins for your workflow.
+
+## 📚 Core Concepts
+
+### Performance Testing Philosophy
+- **80% Automation**: Mercury handles query counting, timing, memory tracking
+- **20% Human Intelligence**: You understand the context and make optimization decisions
+
+### Educational Mission
+Mercury was created for [EduLite](https://github.com/ibrahim-sisar/EduLite) to help students learn with limited internet. Our tools work for:
+- Students on slow connections
+- Developers with older hardware
+- Global contributors with varying resources
+
+### Plugin Architecture
+Mercury uses a **small core, big plugin** design:
+- Minimal core functionality
+- Rich plugin ecosystem
+- Profile-based plugin configuration
+- Audience-aware features
+
+## 🔧 Common Tasks
+
+### Running Tests with Mercury
+```python
+# Automatic monitoring (investigation)
+from django_mercury import DjangoMercuryAPITestCase
+
+class MyTest(DjangoMercuryAPITestCase):
+    def test_api(self):
+        response = self.client.get('/api/endpoint/')
+        # Mercury monitors automatically!
+
+# Manual control (production)
+from django_mercury import DjangoPerformanceAPITestCase
+from django_mercury import monitor_django_view
+
+class MyTest(DjangoPerformanceAPITestCase):
+    def test_with_assertions(self):
+        with monitor_django_view("operation") as monitor:
+            response = self.client.get('/api/endpoint/')
+        
+        self.assertResponseTimeLess(monitor, 100)
+        self.assertQueriesLess(monitor, 10)
+```
+
+### Using Plugins
+```bash
+# List available plugins for your profile
+mercury-test --list-plugins
+
+# Use specific plugin features
+mercury-test --wizard           # Interactive test selection
+mercury-test --learn            # Start learning mode
+mercury-test --search-deep      # Deep project discovery
+```
+
+## 📖 Documentation Structure
+
+### User Guides
+- **Getting Started**: Installation, basic usage, first tests
+- **API Reference**: Complete API documentation
+- **Test Case Examples**: Real-world usage patterns
+
+### Plugin Documentation
+- **Plugin System Overview**: Architecture and design
+- **Creating Plugins**: Build your own extensions
+- **Plugin Configuration**: Profile-based settings
 
 ### Contributing
-- **[Contributing Quick Start](Contributing-Quick-Start)**: First contribution guide
-- **[Development Environment Setup](Development-Environment-Setup)**: Development setup for all platforms
-- **[Contributing Python Standards](Contributing-Python-Standards)**: Python code style and testing
-- **[Contributing C Standards](Contributing-C-Standards)**: C extension development standards
+- **Development Setup**: Environment configuration
+- **Coding Standards**: Python and C guidelines
+- **Testing Requirements**: Quality assurance
 
-### Community
-- **[Community Values](Community-Values)**: Our Fair, Free, Open principles
-- **[Code of Conduct](Code-of-Conduct)**: Community guidelines and standards
-- **[Getting Help](Getting-Help)**: Where to ask questions and get support
+## 🌟 Project Values
 
-## Project Values
+### Fair, Free, Open
+- **Fair**: Equal opportunity for all contributors
+- **Free**: No barriers to participation
+- **Open**: Transparent development
 
-Django Mercury follows **Fair, Free, Open** principles:
+### Human-in-the-Loop
+- Tools make developers smarter, not obsolete
+- Automate the mundane, preserve the meaningful
+- Every error is a learning opportunity
 
-**Fair**: Equal opportunity for all contributors regardless of background or experience level
+## 🆘 Getting Help
 
-**Free**: Free to use, study, share, and improve. No barriers to participation.
+- **Quick Questions**: Check [Getting Help](Getting-Help)
+- **Bug Reports**: [GitHub Issues](https://github.com/80-20-Human-In-The-Loop/Django-Mercury-Performance-Testing/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/80-20-Human-In-The-Loop/Django-Mercury-Performance-Testing/discussions)
+- **Community**: [80-20 Human-in-the-Loop](https://github.com/80-20-Human-In-The-Loop/Community)
 
-**Open**: Open source development with transparent decision-making and community ownership
+## 📊 Latest Release
 
-## Educational Mission
-
-Django Mercury was created to support educational equity. Our tools work for:
-- Students with limited internet connectivity
-- Developers learning on older hardware  
-- Teachers using resource-constrained equipment
-- Global contributors with varying access to technology
-
-## Performance Testing Philosophy
-
-Django Mercury uses the **Human-in-the-Loop** approach:
-- **80% Automation**: Tools handle repetitive analysis and monitoring
-- **20% Human Intelligence**: Developers make optimization decisions and learn concepts
-
-This approach teaches performance concepts rather than just detecting problems.
-
-## Quick Links
-
-**For Users:**
-- [Install Django Mercury](Quick-Start#installation)
-- [Write your first performance test](Quick-Start#basic-usage)
-- [Understand performance reports](Quick-Start#what-youll-see)
-
-**For Contributors:**
-- [Set up development environment](Development-Environment-Setup)
-- [Find good first issues](Contributing-Quick-Start#good-first-issues)
-- [Learn our coding standards](Contributing-Python-Standards)
-
-**For Community:**
-- [Join discussions](Getting-Help#community-spaces)
-- [Report bugs](Getting-Help#getting-technical-help)
-- [Share performance stories](Community-Values#educational-philosophy)
-
-## Need Help?
-
-- **Quick questions**: Check [Getting Help](Getting-Help)
-- **Bug reports**: Use GitHub Issues
-- **Feature ideas**: Use GitHub Discussions
-- **Community chat**: Join our Discord (coming soon)
+Current version: **1.0.0**
+- ✅ Plugin system with profile support
+- ✅ Educational mode with quizzes
+- ✅ Smart project discovery
+- ✅ Performance grading (S, A+, A, B, C, D, F)
 
 ---
 
-**Django Mercury**: Making performance testing accessible to developers worldwide.
+*Django Mercury: Making performance testing accessible to developers worldwide.*
+
+Built with ❤️ by the [80-20 Human-in-the-Loop](https://github.com/80-20-Human-In-The-Loop) community.

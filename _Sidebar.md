@@ -1,21 +1,29 @@
+# Django Mercury Wiki
+
 ## 🏠 Overview
-- [🏡 Home](Home)
-- [🏗️ Architecture Overview](Architecture-Overview)
+- [Home](Home)
+- [Architecture Overview](Architecture-Overview)
 
 ## 👤 User Guide
 - [⚡ Quick Start](Quick-Start)
 - [📚 API Reference](API-Reference)
-- [🎯 DjangoMercuryAPITestCase Examples](DjangoMercuryAPITestCase-Examples)
-- [🔧 DjangoPerformanceAPITestCase Examples](DjangoPerformanceAPITestCase-Examples)
+- [🎯 DjangoMercuryAPITestCase](DjangoMercuryAPITestCase-Examples)
+- [🔧 DjangoPerformanceAPITestCase](DjangoPerformanceAPITestCase-Examples)
+
+## 🔌 Plugin System
+- [Why Plugins?](Why-Plugins)
+- [Student Plugins](Student-Plugins)
+- [Expert Plugins](Expert-Plugins)
+- [Agent Plugins](Agent-Plugins)
 
 ## 🛠️ Contributing
 - [🚀 Contributing Quick Start](Contributing-Quick-Start)
-- [💻 Development Environment Setup](Development-Environment-Setup)
-- [🐍 Python Standards](Contributing-Python-Standards)
-- [⚙️ C Standards](Contributing-C-Standards)
-- [🧪 Testing Python](Development-Testing-Python)
-- [🔬 Testing C](Development-Testing-C)
-- [GitHub Actions Deployment Guide](GitHub-Actions-Deployment-Guide)
+- [💻 Development Setup](Development-Environment-Setup)
+- [🐍 Python Standards](Python-Standards)
+- [⚙️ C Standards](C-Standards)
+- [🧪 Testing Python](Testing-Python)
+- [🔬 Testing C](Testing-C)
+- [📦 Deployment Guide](GitHub-Actions-Deployment-Guide)
 
 ## 👥 Community
 - [📜 Code of Conduct](Code-of-Conduct)
