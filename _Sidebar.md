@@ -7,8 +7,8 @@
 ## 👤 User Guide
 - [⚡ Quick Start](Quick-Start)
 - [📚 API Reference](API-Reference)
-- [🎯 DjangoMercuryAPITestCase](DjangoMercuryAPITestCase-Examples)
-- [🔧 DjangoPerformanceAPITestCase](DjangoPerformanceAPITestCase-Examples)
+  - [🔍 DjangoMercuryAPITestCase](DjangoMercuryAPITestCase)
+  - [✅ DjangoPerformanceAPITestCase](DjangoPerformanceAPITestCase)
 
 ## 🔌 Plugin System
 - [Why Plugins?](Why-Plugins)
