@@ -2,7 +2,6 @@
 
 ## 🏠 Overview
 - [Home](Home)
-- [Architecture Overview](Architecture-Overview)
 
 ## 👤 User Guide
 - [⚡ Quick Start](Quick-Start)
@@ -20,10 +19,7 @@
 - [🚀 Contributing Quick Start](Contributing-Quick-Start)
 - [💻 Development Setup](Development-Environment-Setup)
 - [🐍 Python Standards](Python-Standards)
-- [⚙️ C Standards](C-Standards)
 - [🧪 Testing Python](Testing-Python)
-- [🔬 Testing C](Testing-C)
-- [📦 Deployment Guide](GitHub-Actions-Deployment-Guide)
 
 ## 👥 Community
 - [📜 Code of Conduct](Code-of-Conduct)
